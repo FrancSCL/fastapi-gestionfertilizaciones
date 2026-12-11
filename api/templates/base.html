@@ -209,6 +209,14 @@
         {% endif %}
       </header>
 
+      {% if solo_lectura %}
+      <div class="aviso-corte" role="status">
+        <strong>Esta versión quedó en solo lectura.</strong>
+        Para registrar o editar usa la nueva app:
+        <a href="{{ nueva_app_url }}" target="_blank" rel="noopener">{{ nueva_app_url }}</a>
+      </div>
+      {% endif %}
+
       <div class="page-body" hx-indicator="#global-indicator">
         {% block content %}{% endblock %}
       </div>
@@ -233,5 +241,9 @@
     });
   </script>
   {% block scripts %}{% endblock %}
+  <script>
+    // Una edicion rechazada por el modo solo lectura llega como 403 con el evento "soloLectura" (ver SoloLecturaMiddleware).
+    document.body.addEventListener("soloLectura", function (e) { alert(e.detail.value || e.detail); });
+  </script>
 </body>
 </html>

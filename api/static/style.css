@@ -4094,3 +4094,13 @@ h4 { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.04em; col
   letter-spacing: 0.03em;
   text-align: center;
 }
+
+/* Aviso del corte a la app nueva (modo solo lectura) */
+.aviso-corte {
+  padding: var(--sp-3) var(--sp-5);
+  background: #fff4d6;
+  border-bottom: 1px solid #e0b84a;
+  color: #5c4400;
+  font-size: 0.9rem;
+}
+.aviso-corte a { color: inherit; font-weight: 600; }

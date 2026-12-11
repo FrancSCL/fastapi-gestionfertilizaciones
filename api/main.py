@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 
@@ -68,6 +69,38 @@ class AuthMiddleware(BaseHTTPMiddleware):
         return RedirectResponse(url=f"/login?next={path}", status_code=303)
 
 
+# ══ MODO SOLO LECTURA (corte a la app nueva) ═════════════════════════════════
+# Desde el corte la app de trabajo es la nueva (React). Esta version queda para consultar: cualquier escritura
+# (POST/PUT/PATCH/DELETE) se rechaza con un aviso y un link a la nueva. Se desactiva solo con SOLO_LECTURA=0 en el
+# servicio (no hace falta tocar codigo) si hubiera que volver atras.
+SOLO_LECTURA = os.getenv("SOLO_LECTURA", "1") == "1"
+NUEVA_APP_URL = os.getenv("NUEVA_APP_URL", "https://lh-fertilizaciones.web.app")
+METODOS_ESCRITURA = {"POST", "PUT", "PATCH", "DELETE"}
+ESCRITURAS_PERMITIDAS = {"/set-sucursal", "/login", "/logout"}   # preferencia de pantalla y sesion, no datos
+MENSAJE_SOLO_LECTURA = ("Esta versión de Fertilizaciones quedó en solo lectura. "
+                        f"Para registrar o editar usa la nueva app: {NUEVA_APP_URL}")
+
+
+class SoloLecturaMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        path = request.url.path
+        if (SOLO_LECTURA and request.method in METODOS_ESCRITURA
+                and path not in ESCRITURAS_PERMITIDAS and not path.startswith("/login/")):
+            if request.headers.get("hx-request"):
+                # HTMX no intercambia respuestas 4xx: el aviso sale por el evento "soloLectura" (ver base.html).
+                return HTMLResponse(MENSAJE_SOLO_LECTURA, status_code=403,
+                                    headers={"HX-Trigger": json.dumps({"soloLectura": MENSAJE_SOLO_LECTURA})})
+            return HTMLResponse(
+                "<!doctype html><meta charset='utf-8'><title>Solo lectura</title>"
+                "<body style='font-family:system-ui;max-width:34rem;margin:15vh auto;padding:0 1rem'>"
+                "<h1>Esta versión quedó en solo lectura</h1>"
+                f"<p>Ya no se puede registrar ni editar aquí. La app nueva es el acceso directo para trabajar:</p>"
+                f"<p><a href='{NUEVA_APP_URL}'>{NUEVA_APP_URL}</a></p>"
+                "<p><a href='javascript:history.back()'>Volver</a></p></body>",
+                status_code=403)
+        return await call_next(request)
+
+
 class ContextMiddleware(BaseHTTPMiddleware):
     """Inyecta sucursal activa + listado de sucursales en request.state para los templates."""
     async def dispatch(self, request: Request, call_next):
@@ -93,10 +126,14 @@ class ContextMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
+templates.env.globals["solo_lectura"] = SOLO_LECTURA
+templates.env.globals["nueva_app_url"] = NUEVA_APP_URL
+
 # Orden de add_middleware: el primero agregado es el mas interior.
-# Ejecucion entrante: Session -> Auth -> Context -> endpoint
+# Ejecucion entrante: Session -> SoloLectura -> Auth -> Context -> endpoint
 app.add_middleware(ContextMiddleware)
 app.add_middleware(AuthMiddleware)
+app.add_middleware(SoloLecturaMiddleware)
 app.add_middleware(
     SessionMiddleware,
     secret_key=os.getenv("SESSION_SECRET_KEY", "dev-insecure-change-me"),
