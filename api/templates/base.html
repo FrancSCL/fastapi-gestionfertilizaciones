@@ -215,6 +215,12 @@
         Para registrar o editar usa la nueva app:
         <a href="{{ nueva_app_url }}" target="_blank" rel="noopener">{{ nueva_app_url }}</a>
       </div>
+      {% else %}
+      <div class="aviso-corte" role="status">
+        <strong>Ya está disponible la nueva app de Fertilizaciones.</strong>
+        Ingresa con tu usuario y clave del Portal:
+        <a href="{{ nueva_app_url }}" target="_blank" rel="noopener">{{ nueva_app_url }}</a>
+      </div>
       {% endif %}
 
       <div class="page-body" hx-indicator="#global-indicator">

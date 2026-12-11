@@ -69,11 +69,11 @@ class AuthMiddleware(BaseHTTPMiddleware):
         return RedirectResponse(url=f"/login?next={path}", status_code=303)
 
 
-# ══ MODO SOLO LECTURA (corte a la app nueva) ═════════════════════════════════
-# Desde el corte la app de trabajo es la nueva (React). Esta version queda para consultar: cualquier escritura
-# (POST/PUT/PATCH/DELETE) se rechaza con un aviso y un link a la nueva. Se desactiva solo con SOLO_LECTURA=0 en el
-# servicio (no hace falta tocar codigo) si hubiera que volver atras.
-SOLO_LECTURA = os.getenv("SOLO_LECTURA", "1") == "1"
+# ══ AVISO DE LA APP NUEVA + MODO SOLO LECTURA (corte a la app nueva) ═════════
+# Todas las pantallas muestran un aviso con el link a la app nueva (React). Por defecto esta version SIGUE operativa.
+# El modo solo lectura queda apagado: se prende con SOLO_LECTURA=1 en el servicio (sin tocar codigo) y entonces
+# cualquier escritura (POST/PUT/PATCH/DELETE) se rechaza con un aviso y el link a la nueva.
+SOLO_LECTURA = os.getenv("SOLO_LECTURA", "0") == "1"
 NUEVA_APP_URL = os.getenv("NUEVA_APP_URL", "https://lh-fertilizaciones.web.app")
 METODOS_ESCRITURA = {"POST", "PUT", "PATCH", "DELETE"}
 ESCRITURAS_PERMITIDAS = {"/set-sucursal", "/login", "/logout"}   # preferencia de pantalla y sesion, no datos

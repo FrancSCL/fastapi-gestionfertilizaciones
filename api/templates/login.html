@@ -71,6 +71,11 @@
         Esta versión quedó en solo lectura. Para trabajar usa la app nueva:
         <a href="{{ nueva_app_url }}">{{ nueva_app_url }}</a>
       </div>
+      {% else %}
+      <div class="login-error" style="background:#fff7e0;border-color:#e0b84a;color:#5c4400">
+        Ya está disponible la nueva app de Fertilizaciones (usuario y clave del Portal):
+        <a href="{{ nueva_app_url }}">{{ nueva_app_url }}</a>
+      </div>
       {% endif %}
 
       <a href="/login/google?next={{ next | urlencode }}" class="google-btn">
